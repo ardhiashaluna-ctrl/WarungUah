@@ -1,6 +1,7 @@
 
 package com.mycompany.warunguah;
 
+import java.util.ArrayList;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -12,6 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class WarungUahGUI extends Application {
@@ -19,14 +21,43 @@ public class WarungUahGUI extends Application {
     @Override
     public void start(Stage primaryStage) {
 
-        // 1. FORM INPUT
+        ArrayList<Menu> daftarMenu = new ArrayList<>();
+        ArrayList<Transaksi> daftarTransaksi = new ArrayList<>();
+
+        daftarMenu.add(new Makanan(1, "Pecel"));
+        daftarMenu.add(new Makanan(2, "Soto"));
+        daftarMenu.add(new Makanan(3, "Rujak Soun"));
+        daftarMenu.add(new Makanan(4, "Lontong Sayur"));
+        daftarMenu.add(new Makanan(5, "Nasi Sayur"));
+        daftarMenu.add(new Makanan(6, "Lontong Kecap"));
+        daftarMenu.add(new Makanan(7, "Gorengan"));
+        daftarMenu.add(new Minuman(8, "Es Cendol"));
+        daftarMenu.add(new Minuman(9, "Es Teh"));
+        daftarMenu.add(new Minuman(10, "Es Cincau"));
+        daftarMenu.add(new Minuman(11, "Air Mineral"));
+
+        Label judul = new Label("WARUNG UAH");
+        Label subjudul = new Label("Form Pencatatan Pesanan");
+
         Label lblNama = new Label("Nama Pelanggan:");
         TextField txtNama = new TextField();
         txtNama.setPromptText("Masukkan nama pelanggan");
 
-        Label lblMenu = new Label("Nama Menu:");
-        TextField txtMenu = new TextField();
-        txtMenu.setPromptText("Masukkan nama menu");
+        Label lblDaftarMenu = new Label("DAFTAR MENU");
+
+        String daftarMenuTeks = "";
+
+        for (Menu menu : daftarMenu) {
+            daftarMenuTeks += menu.getId() + ". "
+                    + menu.getNama() + " - "
+                    + menu.getJenis() + "\n";
+        }
+
+        Label isiMenu = new Label(daftarMenuTeks);
+
+        Label lblIdMenu = new Label("ID Menu:");
+        TextField txtIdMenu = new TextField();
+        txtIdMenu.setPromptText("Masukkan ID menu");
 
         Label lblJumlah = new Label("Jumlah Pesanan:");
         TextField txtJumlah = new TextField();
@@ -35,80 +66,104 @@ public class WarungUahGUI extends Application {
         Button btnSimpan = new Button("Simpan Pesanan");
         Button btnReset = new Button("Reset Form");
 
-        // 2. TATA LETAK GRIDPANE
         GridPane grid = new GridPane();
-        grid.setAlignment(Pos.CENTER);
         grid.setHgap(10);
         grid.setVgap(12);
-        grid.setPadding(new Insets(25));
+        grid.setPadding(new Insets(15));
 
         grid.add(lblNama, 0, 0);
         grid.add(txtNama, 1, 0);
 
-        grid.add(lblMenu, 0, 1);
-        grid.add(txtMenu, 1, 1);
+        grid.add(lblIdMenu, 0, 1);
+        grid.add(txtIdMenu, 1, 1);
 
         grid.add(lblJumlah, 0, 2);
         grid.add(txtJumlah, 1, 2);
 
-        HBox containerTombol = new HBox(10, btnSimpan, btnReset);
-        grid.add(containerTombol, 1, 3);
+        HBox tombol = new HBox(10, btnSimpan, btnReset);
 
-        // 3. EVENT HANDLING TOMBOL RESET
+        VBox layout = new VBox(10,
+                judul,
+                subjudul,
+                lblDaftarMenu,
+                isiMenu,
+                grid,
+                tombol
+        );
+
+        layout.setAlignment(Pos.CENTER);
+        layout.setPadding(new Insets(20));
+
         btnReset.setOnAction(e -> {
             txtNama.clear();
-            txtMenu.clear();
+            txtIdMenu.clear();
             txtJumlah.clear();
             txtNama.requestFocus();
         });
 
-        // 4. EVENT HANDLING TOMBOL SIMPAN
         btnSimpan.setOnAction(e -> {
 
             String nama = txtNama.getText().trim();
-            String menu = txtMenu.getText().trim();
+            String strId = txtIdMenu.getText().trim();
             String strJumlah = txtJumlah.getText().trim();
 
-            // A. VALIDASI KOLOM KOSONG
-            if (nama.isEmpty() || menu.isEmpty() || strJumlah.isEmpty()) {
+            if (nama.isEmpty() || strId.isEmpty() || strJumlah.isEmpty()) {
                 tampilkanAlert(AlertType.WARNING, "Peringatan",
                         "Seluruh kolom wajib diisi!");
                 return;
             }
 
-            // B. ERROR HANDLING
             try {
+                int id = Integer.parseInt(strId);
                 int jumlah = Integer.parseInt(strJumlah);
 
-                // C. VALIDASI JUMLAH PESANAN
                 if (jumlah <= 0) {
                     tampilkanAlert(AlertType.WARNING, "Peringatan",
                             "Jumlah pesanan harus lebih dari 0!");
                     return;
                 }
 
-                // D. ALERT SUKSES
+                Menu menuDipilih = null;
+
+                for (Menu menu : daftarMenu) {
+                    if (menu.getId() == id) {
+                        menuDipilih = menu;
+                        break;
+                    }
+                }
+
+                if (menuDipilih == null) {
+                    tampilkanAlert(AlertType.WARNING, "Peringatan",
+                            "ID menu tidak ditemukan!");
+                    return;
+                }
+
+                Transaksi transaksi = new Transaksi(
+                        nama, menuDipilih, jumlah);
+
+                daftarTransaksi.add(transaksi);
+
                 String pesan = "Pesanan Berhasil Dicatat!\n\n"
-                        + "Nama Pelanggan: " + nama + "\n"
-                        + "Nama Menu: " + menu + "\n"
-                        + "Jumlah Pesanan: " + jumlah;
+                        + "Nama Pelanggan: " + transaksi.getNamaPelanggan() + "\n"
+                        + "Nama Menu: " + transaksi.getMenu().getNama() + "\n"
+                        + "Jenis: " + transaksi.getMenu().getJenis() + "\n"
+                        + "Jumlah Pesanan: " + transaksi.getJumlah();
 
                 tampilkanAlert(AlertType.INFORMATION,
                         "Pesanan Berhasil", pesan);
 
                 txtNama.clear();
-                txtMenu.clear();
+                txtIdMenu.clear();
                 txtJumlah.clear();
                 txtNama.requestFocus();
 
             } catch (NumberFormatException ex) {
                 tampilkanAlert(AlertType.ERROR, "Kesalahan Format",
-                        "Jumlah pesanan harus berupa angka!");
+                        "ID menu dan jumlah harus berupa angka!");
             }
         });
 
-        // 5. KONFIGURASI SCENE DAN STAGE
-        Scene scene = new Scene(grid, 450, 250);
+        Scene scene = new Scene(layout, 500, 550);
 
         primaryStage.setTitle("WarungUah");
         primaryStage.setScene(scene);
@@ -116,7 +171,6 @@ public class WarungUahGUI extends Application {
         primaryStage.show();
     }
 
-    // HELPER METHOD ALERT
     private void tampilkanAlert(AlertType tipe, String judul, String pesan) {
         Alert alert = new Alert(tipe);
         alert.setTitle(judul);
