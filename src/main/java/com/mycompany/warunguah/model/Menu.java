@@ -1,14 +1,16 @@
 
-
-package com.mycompany.warunguah;
+package com.mycompany.warunguah.model;
 
 public class Menu {
+
     private int id;
     private String nama;
+    private int harga;
 
-    public Menu(int id, String nama) {
+    public Menu(int id, String nama, int harga) {
         this.id = id;
         this.nama = nama;
+        this.harga = harga;
     }
 
     public int getId() {
@@ -23,8 +25,15 @@ public class Menu {
         this.nama = nama;
     }
 
+    public int getHarga() {
+        return harga;
+    }
+
+    public void setHarga(int harga) {
+        this.harga = harga;
+    }
+
     public String getJenis() {
         return "Menu";
     }
 }
-
